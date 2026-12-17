@@ -1,3 +1,5 @@
+component = shipping
+
 .PHONY: build run docker-build db-init clean
 
 build:
@@ -7,7 +9,8 @@ run:
 	DB_HOST=localhost mvn spring-boot:run
 
 docker-build:
-	docker build -t roboshop-shipping .
+	docker build -t 241227969816.dkr.ecr.us-east-1.amazonaws.com/$(component) .
+	docker push 241227969816.dkr.ecr.us-east-1.amazonaws.com/$(component):latest
 
 db-init:
 	mysql -h $${MYSQL_HOST:-localhost} -u root -pRoboShop@1 < db/app-user.sql
@@ -15,3 +18,8 @@ db-init:
 
 clean:
 	mvn clean
+
+helm-install:
+	helm repo add roboshop s3://rdb90-helm/ --force-update
+	helm repo update
+	helm upgrade -i $(component) roboshop/roboshop -f helm/$(env).yaml
